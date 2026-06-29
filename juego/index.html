@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#b8963c"/>
+<title>Constructora RD — Simulador de Obra</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{min-height:100%;background:#111318;color:#ddd8cc;font-family:Georgia,'Times New Roman',serif;overscroll-behavior:none}
+  ::-webkit-scrollbar{width:6px;height:6px}
+  ::-webkit-scrollbar-track{background:#1a1d27}
+  ::-webkit-scrollbar-thumb{background:#b8963c;border-radius:3px}
+  .mono{font-family:'Courier New',monospace}
+  .gold{color:#c9a030}.blue{color:#6699bb}.green{color:#5fcf90}.red{color:#e07070}.dim{color:#777}
+  button{cursor:pointer;font-family:'Courier New',monospace;border:none;border-radius:5px;transition:all .15s;touch-action:manipulation}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  .btn-gold{background:#b8963c;color:#0d0f14;font-weight:700;font-size:13px;padding:11px 20px;letter-spacing:.4px}
+  .btn-gold:active:not(:disabled){background:#9a7a2e;transform:scale(.98)}
+  .btn-out{background:transparent;border:1px solid #b8963c;color:#b8963c;font-size:12px;padding:8px 14px}
+  .btn-out:active:not(:disabled){background:#b8963c22}
+  .btn-ghost{background:transparent;border:1px solid #333;color:#999;font-size:12px;padding:7px 12px}
+  .btn-ghost:active:not(:disabled){background:#ffffff11}
+  .card{background:#16191f;border:1px solid #252830;border-radius:8px;padding:18px;margin-bottom:14px}
+  .sec-title{font-family:'Courier New',monospace;font-size:10px;color:#c9a030;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px}
+  table{width:100%;border-collapse:collapse}
+  th{padding:7px 8px;text-align:left;font-family:'Courier New',monospace;font-size:9px;color:#666;text-transform:uppercase;letter-spacing:.8px;border-bottom:1px solid #1e2130;white-space:nowrap}
+  td{padding:8px;font-size:13px;border-bottom:1px solid #1a1d23;vertical-align:middle}
+  .right{text-align:right}.center{text-align:center}
+  /* TOP BAR */
+  #topbar{background:#0d0f14;border-bottom:1px solid #252830;position:sticky;top:0;z-index:100}
+  #topbar-inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 16px;flex-wrap:wrap}
+  #logo{font-size:16px;font-weight:700;color:#e8e0d0;display:flex;align-items:center;gap:9px;white-space:nowrap}
+  #logo-icon{width:30px;height:30px;background:linear-gradient(135deg,#b8963c,#7a5f1a);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:16px}
+  .stat{display:flex;flex-direction:column;line-height:1.15}
+  .stat .lbl{font-family:'Courier New',monospace;font-size:8.5px;color:#666;text-transform:uppercase;letter-spacing:.9px}
+  .stat .val{font-family:'Courier New',monospace;font-size:15px;font-weight:700}
+  #stats{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
+  main{max-width:1080px;margin:0 auto;padding:18px 16px 60px}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  @media(max-width:780px){.g2,.g3{grid-template-columns:1fr}}
+  /* phases */
+  .phase{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #1a1d23}
+  .phase:last-child{border-bottom:none}
+  .pdot{width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-family:'Courier New',monospace}
+  .pdot.done{background:#1d3a28;color:#5fcf90;border:1px solid #2d6040}
+  .pdot.active{background:#3a2f12;color:#c9a030;border:1px solid #b8963c}
+  .pdot.todo{background:#1c1f27;color:#555;border:1px solid #2e3140}
+  .bar{height:7px;background:#1c1f27;border-radius:4px;overflow:hidden;border:1px solid #2a2d38}
+  .bar > i{display:block;height:100%;background:linear-gradient(90deg,#7a5f1a,#c9a030);border-radius:4px;transition:width .4s}
+  .pill{display:inline-block;font-family:'Courier New',monospace;font-size:10px;padding:2px 8px;border-radius:10px;border:1px solid #2e3140;color:#999}
+  .matneed{font-family:'Courier New',monospace;font-size:11px}
+  .ok{color:#5fcf90}.lack{color:#e07070}
+  /* log */
+  #log{font-family:'Courier New',monospace;font-size:12px;max-height:230px;overflow-y:auto}
+  #log .ev{padding:5px 0;border-bottom:1px dotted #20242e;line-height:1.4}
+  /* notif */
+  #notif{position:fixed;top:64px;left:50%;transform:translateX(-50%);padding:11px 20px;border-radius:7px;font-family:'Courier New',monospace;font-size:13px;z-index:999;display:none;text-align:center;max-width:90%}
+  #notif.ok{background:#0e2018;border:1px solid #2d6040;color:#5fcf90}
+  #notif.err{background:#2a1414;border:1px solid #7a3535;color:#e07070}
+  #notif.info{background:#10202b;border:1px solid #2d5570;color:#79b6db}
+  .qbtn{background:#1c1f27;border:1px solid #2e3140;color:#ddd8cc;width:30px;height:30px;font-size:15px;border-radius:5px;font-family:'Courier New',monospace}
+  .qbtn:active:not(:disabled){background:#b8963c;color:#0d0f14}
+  .priceup{color:#e07070}.pricedn{color:#5fcf90}
+  /* modal */
+  #overlay{position:fixed;inset:0;background:#0008;backdrop-filter:blur(3px);z-index:500;display:none;align-items:center;justify-content:center;padding:18px}
+  #modal{background:#16191f;border:1px solid #b8963c;border-radius:10px;padding:26px;max-width:440px;text-align:center}
+  #modal h2{font-family:'Courier New',monospace;color:#c9a030;font-size:18px;margin-bottom:12px;letter-spacing:1px}
+  #modal p{font-size:14px;line-height:1.6;margin-bottom:8px}
+  .badge{font-family:'Courier New',monospace;font-size:10px;color:#0d0f14;background:#b8963c;padding:2px 7px;border-radius:4px;font-weight:700}
+</style>
+</head>
+<body>
+<div id="topbar"><div id="topbar-inner">
+  <div id="logo"><div id="logo-icon">🏗️</div><span>Constructora RD</span></div>
+  <div id="stats">
+    <div class="stat"><span class="lbl">Capital</span><span class="val gold mono" id="s-cap">—</span></div>
+    <div class="stat"><span class="lbl">Día</span><span class="val mono" id="s-dia">—</span></div>
+    <div class="stat"><span class="lbl">Reputación</span><span class="val blue mono" id="s-rep">—</span></div>
+    <div class="stat"><span class="lbl">Obras</span><span class="val mono" id="s-obras">—</span></div>
+  </div>
+</div></div>
+
+<div id="notif"></div>
+<div id="overlay"><div id="modal"></div></div>
+
+<main id="app"></main>
+
+<script>
+"use strict";
+
+// ===================== UTILIDADES =====================
+const $ = s => document.querySelector(s);
+const fmt = n => Math.round(n).toLocaleString('es-DO');
+const peso = n => 'RD$ ' + fmt(n);
+const rnd = (a,b) => a + Math.random()*(b-a);
+const ri = (a,b) => Math.floor(rnd(a,b+1));
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+
+let notifTimer;
+function notify(msg, type='info'){
+  const n = $('#notif');
+  n.textContent = msg; n.className = type; n.style.display='block';
+  clearTimeout(notifTimer);
+  notifTimer = setTimeout(()=> n.style.display='none', 2600);
+}
+
+// ===================== DATOS DEL DOMINIO =====================
+// Materiales con unidades y precios base realistas (RD$, mercado dominicano)
+const MAT = {
+  cemento: {nombre:'Cemento',    unidad:'funda', base:430,   icon:'🧱'},
+  varilla: {nombre:'Varilla 1/2',unidad:'qq',    base:2900,  icon:'➖'},
+  block:   {nombre:'Block 6"',   unidad:'u',      base:32,    icon:'🟫'},
+  arena:   {nombre:'Arena',      unidad:'m³',     base:1250,  icon:'⏳'},
+  grava:   {nombre:'Grava',      unidad:'m³',     base:1600,  icon:'🪨'},
+};
+const MATKEYS = Object.keys(MAT);
+
+// Trabajadores: salario diario y aporte de productividad (unidades de trabajo/día)
+const OBREROS = {
+  maestro: {nombre:'Maestro constructor', salario:2200, prod:0,  mult:0.30, max:3},
+  albanil: {nombre:'Albañil',             salario:1300, prod:16, mult:0,    max:20},
+  ayudante:{nombre:'Ayudante',            salario:800,  prod:8,  mult:0,    max:20},
+};
+
+// Fases de construcción (orden real de una obra). trabajo = jornales-unidad para completar.
+// mat = materiales consumidos para completar la fase entera.
+function fasesPara(escala){
+  // escala multiplica volúmenes según tamaño de la obra
+  const e = escala;
+  return [
+    {nombre:'Replanteo y mov. de tierra', trabajo: Math.round(40*e),  mat:{} },
+    {nombre:'Cimentación (zapatas)',      trabajo: Math.round(90*e),  mat:{cemento:Math.round(40*e), varilla:Math.round(18*e), arena:Math.round(8*e),  grava:Math.round(10*e)} },
+    {nombre:'Estructura (columnas/vigas)',trabajo: Math.round(130*e), mat:{cemento:Math.round(70*e), varilla:Math.round(35*e), arena:Math.round(12*e), grava:Math.round(14*e)} },
+    {nombre:'Mampostería (muros)',        trabajo: Math.round(110*e), mat:{block:Math.round(900*e),  cemento:Math.round(45*e), arena:Math.round(16*e)} },
+    {nombre:'Losa / techo',               trabajo: Math.round(120*e), mat:{cemento:Math.round(80*e), varilla:Math.round(40*e), arena:Math.round(14*e), grava:Math.round(18*e)} },
+    {nombre:'Instalaciones (elec/plom)',  trabajo: Math.round(70*e),  mat:{cemento:Math.round(10*e)} },
+    {nombre:'Terminación (pañete/piso)',  trabajo: Math.round(100*e), mat:{cemento:Math.round(55*e), arena:Math.round(20*e)} },
+  ];
+}
+
+// Plantillas de proyectos disponibles
+const TIPOS = [
+  {nombre:'Vivienda económica',     escala:0.6, icon:'🏠'},
+  {nombre:'Residencia familiar',    escala:1.0, icon:'🏡'},
+  {nombre:'Edificio 4 niveles',     escala:2.4, icon:'🏢'},
+  {nombre:'Nave comercial',         escala:1.8, icon:'🏬'},
+  {nombre:'Escuela pública',        escala:2.0, icon:'🏫'},
+];
+
+// ===================== ESTADO =====================
+let G;
+function nuevoJuego(){
+  G = {
+    dia: 1,
+    capital: 1200000,
+    reputacion: 50,
+    obrasCompletadas: 0,
+    inventario: {cemento:0, varilla:0, block:0, arena:0, grava:0},
+    crew: {maestro:0, albanil:0, ayudante:0},
+    precios: {}, // precio actual por material
+    proyecto: null,
+    ofertas: [],
+    log: [],
+  };
+  MATKEYS.forEach(k => G.precios[k] = MAT[k].base);
+  G.ofertas = [genOferta(), genOferta(), genOferta()];
+  logEv('🏁 Fundaste tu constructora con '+peso(G.capital)+' de capital. ¡A trabajar!');
+  save();
+}
+
+function genOferta(){
+  const t = TIPOS[ri(0,TIPOS.length-1)];
+  const fases = fasesPara(t.escala);
+  // costo estimado de materiales a precio base
+  let costMat=0;
+  fases.forEach(f=> Object.entries(f.mat).forEach(([k,q])=> costMat += q*MAT[k].base));
+  const trabajoTotal = fases.reduce((s,f)=>s+f.trabajo,0);
+  const plazo = Math.round(trabajoTotal/22 + ri(8,18)); // días tope razonable
+  // pago: cubre materiales + mano de obra real + margen
+  const manoObra = trabajoTotal * 220;
+  const margen = rnd(0.28, 0.52);
+  const pago = Math.round((costMat + manoObra) * (1+margen) / 1000)*1000;
+  const anticipo = Math.round(pago*0.40/1000)*1000;
+  const penalDia = Math.round(pago*0.015/100)*100;
+  return {
+    id: Math.random().toString(36).slice(2,7),
+    tipo:t.nombre, icon:t.icon, escala:t.escala,
+    fases, faseActual:0, progreso:0,
+    pago, anticipo, plazo, penalDia,
+    diaInicio:null, costMatEst:costMat,
+  };
+}
+
+// ===================== PERSISTENCIA =====================
+const KEY='constructora_rd_v1';
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(G)); }catch(e){} }
+function load(){ try{ const s=localStorage.getItem(KEY); if(s){ G=JSON.parse(s); return true; } }catch(e){} return false; }
+
+function logEv(msg){
+  G.log.unshift({dia:G.dia, msg});
+  if(G.log.length>60) G.log.pop();
+}
+
+// ===================== ACCIONES =====================
+function comprar(mat, qty){
+  const costo = G.precios[mat]*qty;
+  if(costo > G.capital){ notify('Capital insuficiente para esa compra','err'); return; }
+  G.capital -= costo;
+  G.inventario[mat] += qty;
+  logEv('🛒 Compraste '+qty+' '+MAT[mat].unidad+' de '+MAT[mat].nombre+' por '+peso(costo));
+  notify('Comprado: '+qty+' '+MAT[mat].unidad+' '+MAT[mat].nombre,'ok');
+  save(); render();
+}
+
+function contratar(rol, n){
+  const cur=G.crew[rol], max=OBREROS[rol].max;
+  const next=clamp(cur+n,0,max);
+  if(next===cur) return;
+  G.crew[rol]=next;
+  save(); render();
+}
+
+function aceptarOferta(id){
+  if(G.proyecto){ notify('Ya tienes una obra en curso','err'); return; }
+  const o = G.ofertas.find(x=>x.id===id);
+  if(!o) return;
+  o.diaInicio = G.dia;
+  G.capital += o.anticipo;
+  G.proyecto = o;
+  G.ofertas = G.ofertas.filter(x=>x.id!==id);
+  logEv('📝 Aceptaste el contrato "'+o.tipo+'". Anticipo recibido: '+peso(o.anticipo)+' · Plazo: '+o.plazo+' días.');
+  notify('Contrato firmado. Anticipo: '+peso(o.anticipo),'ok');
+  save(); render();
+}
+
+function rechazarOferta(id){
+  G.ofertas = G.ofertas.filter(x=>x.id!==id);
+  G.ofertas.push(genOferta());
+  save(); render();
+}
+
+// Productividad diaria de la cuadrilla
+function prodDia(){
+  const base = G.crew.albanil*OBREROS.albanil.prod + G.crew.ayudante*OBREROS.ayudante.prod;
+  const mult = 1 + G.crew.maestro*OBREROS.maestro.mult; // maestros supervisan/aceleran
+  // sin maestro hay penalización (descoordinación)
+  const penal = G.crew.maestro===0 ? 0.65 : 1;
+  return Math.round(base*mult*penal);
+}
+function salarioDia(){
+  return G.crew.maestro*OBREROS.maestro.salario + G.crew.albanil*OBREROS.albanil.salario + G.crew.ayudante*OBREROS.ayudante.salario;
+}
+
+function avanzarDia(){
+  // fluctuación de precios de mercado cada día
+  MATKEYS.forEach(k=>{
+    const drift = rnd(-0.04, 0.045);
+    let p = G.precios[k]*(1+drift);
+    p = clamp(p, MAT[k].base*0.78, MAT[k].base*1.45);
+    G.precios[k] = Math.round(p);
+  });
+
+  G.dia++;
+  // pagar salarios del día
+  const sal = salarioDia();
+  let trabajaron = (G.crew.maestro+G.crew.albanil+G.crew.ayudante)>0;
+
+  if(G.proyecto){
+    const p = G.proyecto;
+    const fase = p.fases[p.faseActual];
+    // ¿hay materiales suficientes para trabajar esta fase?
+    let faltan = [];
+    for(const [k,q] of Object.entries(fase.mat)){
+      const necesarioRestante = Math.ceil(q * (1 - p.progreso/fase.trabajo));
+      if(G.inventario[k] < Math.min(q*0.15, necesarioRestante) && G.inventario[k] <= 0) faltan.push(k);
+    }
+    // descontar salarios
+    G.capital -= sal;
+    if(sal>0) logEv('💵 Pagaste '+peso(sal)+' en jornales (día '+G.dia+').');
+
+    let prod = prodDia();
+    // evento aleatorio
+    const ev = quizasEvento();
+
+    if(prod<=0){
+      logEv('😴 Día '+G.dia+': sin cuadrilla contratada, la obra no avanza.');
+    } else if(faltan.length){
+      logEv('⛔ Día '+G.dia+': falta material ('+faltan.map(k=>MAT[k].nombre).join(', ')+'). La cuadrilla cobró pero no avanzó.');
+    } else {
+      // aplicar trabajo y consumir material proporcional
+      const antes = p.progreso;
+      p.progreso = Math.min(fase.trabajo, p.progreso + prod*(ev.prodMod||1));
+      const frac = (p.progreso - antes)/fase.trabajo;
+      for(const [k,q] of Object.entries(fase.mat)){
+        const usar = Math.min(G.inventario[k], Math.ceil(q*frac));
+        G.inventario[k] -= usar;
+      }
+      // ¿fase terminada?
+      if(p.progreso >= fase.trabajo){
+        logEv('✅ Día '+G.dia+': completaste la fase "'+fase.nombre+'".');
+        p.faseActual++;
+        p.progreso=0;
+        if(p.faseActual >= p.fases.length){
+          completarProyecto();
+          save(); render(); return;
+        } else {
+          notify('Fase completada → '+p.fases[p.faseActual].nombre,'ok');
+        }
+      }
+    }
+    if(ev.msg) logEv(ev.msg);
+  } else {
+    // sin proyecto, igual pagas salarios si tienes gente ociosa
+    G.capital -= sal;
+    if(sal>0) logEv('💸 Día '+G.dia+': pagaste '+peso(sal)+' a cuadrilla ociosa (sin obra activa).');
+    // refrescar ofertas ocasionalmente
+    if(G.ofertas.length<3 && Math.random()<0.5) G.ofertas.push(genOferta());
+  }
+
+  if(G.capital < 0){ gameOver(); return; }
+  save(); render();
+}
+
+function quizasEvento(){
+  if(Math.random() > 0.22) return {};
+  const roll = Math.random();
+  if(roll < 0.30){
+    return {msg:'🌧️ Día '+G.dia+': lluvia fuerte. Productividad reducida hoy.', prodMod:0.4};
+  } else if(roll < 0.50){
+    const k = MATKEYS[ri(0,MATKEYS.length-1)];
+    G.precios[k] = Math.round(G.precios[k]*1.18);
+    return {msg:'📈 Día '+G.dia+': escasez de '+MAT[k].nombre+', el precio subió.'};
+  } else if(roll < 0.68){
+    const multa = ri(5,15)*1000;
+    G.capital -= multa;
+    return {msg:'🦺 Día '+G.dia+': inspección de seguridad. Multa de '+peso(multa)+'.'};
+  } else if(roll < 0.84){
+    G.reputacion = clamp(G.reputacion+3,0,100);
+    return {msg:'🤝 Día '+G.dia+': el cliente felicitó el avance. +3 reputación.', prodMod:1.15};
+  } else {
+    const bono = ri(8,20)*1000;
+    G.capital += bono;
+    return {msg:'💡 Día '+G.dia+': vendiste material sobrante. +'+peso(bono)+'.'};
+  }
+}
+
+function completarProyecto(){
+  const p = G.proyecto;
+  const diasUsados = G.dia - p.diaInicio;
+  const resto = p.pago - p.anticipo;
+  let cobro = resto;
+  let repDelta = 6;
+  const atraso = diasUsados - p.plazo;
+  let nota='';
+  if(atraso > 0){
+    const penal = atraso * p.penalDia;
+    cobro -= penal;
+    repDelta = -Math.min(12, 3+atraso);
+    nota = ' Te atrasaste '+atraso+' día(s): penalización de '+peso(penal)+'.';
+  } else {
+    repDelta = 6 + Math.min(8, Math.round((p.plazo-diasUsados)/2));
+    nota = ' Entregaste a tiempo (margen de '+(p.plazo-diasUsados)+' días).';
+  }
+  G.capital += cobro;
+  G.reputacion = clamp(G.reputacion+repDelta,0,100);
+  G.obrasCompletadas++;
+  logEv('🎉 ¡Obra "'+p.tipo+'" entregada! Cobraste el saldo de '+peso(cobro)+'.'+nota);
+  G.proyecto = null;
+  while(G.ofertas.length<3) G.ofertas.push(genOferta());
+  modal('🎉 ¡Obra Entregada!',
+    '<p>Entregaste <b class="gold">'+p.tipo+'</b> en <b>'+diasUsados+' días</b>.</p>'+
+    '<p>Cobro del saldo: <b class="green">'+peso(cobro)+'</b></p>'+
+    '<p>Reputación: <b class="'+(repDelta>=0?'green':'red')+'">'+(repDelta>=0?'+':'')+repDelta+'</b></p>'+
+    '<p class="dim" style="font-size:12px">'+nota.trim()+'</p>',
+    'Continuar');
+}
+
+function gameOver(){
+  modal('💀 Quiebra',
+    '<p>Te quedaste sin capital en el día <b>'+G.dia+'</b>.</p>'+
+    '<p class="dim">Obras completadas: '+G.obrasCompletadas+'</p>'+
+    '<p style="font-size:12px" class="dim">Consejo: no mantengas cuadrilla grande sin obra activa, y compra material justo a tiempo.</p>',
+    'Empezar de nuevo', ()=>{ localStorage.removeItem(KEY); nuevoJuego(); cerrarModal(); render(); });
+}
+
+// ===================== MODAL =====================
+function modal(title, html, btn, onBtn){
+  $('#modal').innerHTML = '<h2>'+title+'</h2>'+html+'<button class="btn-gold" style="margin-top:16px" id="modal-btn">'+btn+'</button>';
+  $('#overlay').style.display='flex';
+  $('#modal-btn').onclick = ()=>{ if(onBtn) onBtn(); else cerrarModal(); render(); };
+}
+function cerrarModal(){ $('#overlay').style.display='none'; }
+
+// ===================== RENDER =====================
+function render(){
+  $('#s-cap').textContent = peso(G.capital);
+  $('#s-cap').className = 'val mono '+(G.capital<50000?'red':'gold');
+  $('#s-dia').textContent = G.dia;
+  $('#s-rep').textContent = G.reputacion;
+  $('#s-obras').textContent = G.obrasCompletadas;
+
+  const app = $('#app');
+  app.innerHTML =
+    sec_proyecto() +
+    '<div class="g2">'+ sec_cuadrilla() + sec_almacen() +'</div>'+
+    (G.proyecto ? '' : sec_ofertas()) +
+    sec_log();
+
+  bind();
+}
+
+function barraProgreso(p){
+  const fase = p.fases[p.faseActual];
+  return Math.round(p.progreso/fase.trabajo*100);
+}
+
+function sec_proyecto(){
+  if(!G.proyecto){
+    return '<div class="card"><div class="sec-title">Obra Activa</div>'+
+      '<p class="dim" style="font-size:13px">No tienes ninguna obra en curso. Acepta un contrato abajo para comenzar. '+
+      'Mientras tanto, puedes comprar material por adelantado si crees que los precios subirán.</p>'+
+      '<button class="btn-gold" id="btn-dia" style="margin-top:14px">Avanzar 1 día ▶</button></div>';
+  }
+  const p = G.proyecto;
+  const diasUsados = G.dia - p.diaInicio;
+  const restante = p.plazo - diasUsados;
+  const fase = p.fases[p.faseActual];
+  let fasesHtml='';
+  p.fases.forEach((f,i)=>{
+    const cls = i<p.faseActual?'done':(i===p.faseActual?'active':'todo');
+    const ic = i<p.faseActual?'✓':(i+1);
+    let extra='';
+    if(i===p.faseActual){
+      extra = '<div class="bar" style="margin-top:5px"><i style="width:'+barraProgreso(p)+'%"></i></div>';
+    }
+    fasesHtml += '<div class="phase"><div class="pdot '+cls+'">'+ic+'</div>'+
+      '<div style="flex:1"><div style="font-size:13px">'+f.nombre+'</div>'+extra+'</div></div>';
+  });
+
+  // material requerido de la fase actual
+  let matHtml='';
+  for(const [k,q] of Object.entries(fase.mat)){
+    const restanteFase = Math.ceil(q*(1-p.progreso/fase.trabajo));
+    const tengo = G.inventario[k];
+    const ok = tengo >= restanteFase || restanteFase<=0;
+    matHtml += '<span class="matneed '+(ok?'ok':'lack')+'" style="margin-right:12px">'+
+      MAT[k].icon+' '+MAT[k].nombre+': '+tengo+'/'+restanteFase+' '+MAT[k].unidad+'</span>';
+  }
+  if(!matHtml) matHtml='<span class="dim matneed">Esta fase no requiere materiales (solo mano de obra).</span>';
+
+  const prod = prodDia();
+  const sal = salarioDia();
+
+  return '<div class="card">'+
+    '<div class="sec-title">Obra Activa · '+p.icon+' '+p.tipo+'</div>'+
+    '<div class="g3" style="margin-bottom:14px">'+
+      kpi('Contrato', peso(p.pago)) +
+      kpi('Plazo', restante+' días rest.', restante<0?'red':(restante<4?'gold':'')) +
+      kpi('Penal./día', peso(p.penalDia),'dim') +
+    '</div>'+
+    fasesHtml +
+    '<div style="margin-top:14px;padding:12px;background:#13161c;border:1px solid #20242e;border-radius:6px">'+
+      '<div class="sec-title" style="margin-bottom:8px">Materiales · Fase: '+fase.nombre+'</div>'+matHtml+
+    '</div>'+
+    '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px">'+
+      '<button class="btn-gold" id="btn-dia">Avanzar 1 día ▶</button>'+
+      '<span class="mono dim" style="font-size:12px">Producción: <b class="'+(prod>0?'green':'red')+'">'+prod+' u/día</b> · Jornal: <b class="gold">'+peso(sal)+'/día</b></span>'+
+    '</div>'+
+  '</div>';
+}
+
+function kpi(lbl,val,cls=''){
+  return '<div style="background:#13161c;border:1px solid #20242e;border-radius:6px;padding:10px 12px">'+
+    '<div class="mono" style="font-size:9px;color:#666;text-transform:uppercase;letter-spacing:.8px">'+lbl+'</div>'+
+    '<div class="mono '+cls+'" style="font-size:15px;font-weight:700;margin-top:3px">'+val+'</div></div>';
+}
+
+function sec_cuadrilla(){
+  let rows='';
+  for(const [rol,o] of Object.entries(OBREROS)){
+    rows += '<tr><td>'+o.nombre+'<div class="dim mono" style="font-size:10px">'+peso(o.salario)+'/día'+
+      (rol==='maestro'?' · supervisa':'')+'</div></td>'+
+      '<td class="center mono" style="font-size:16px">'+G.crew[rol]+'</td>'+
+      '<td class="right" style="white-space:nowrap">'+
+        '<button class="qbtn" data-hire="'+rol+'" data-n="-1">−</button> '+
+        '<button class="qbtn" data-hire="'+rol+'" data-n="1">+</button></td></tr>';
+  }
+  return '<div class="card"><div class="sec-title">Cuadrilla · '+peso(salarioDia())+'/día</div>'+
+    '<table><thead><tr><th>Rol</th><th class="center">Cant.</th><th class="right">Contratar</th></tr></thead>'+
+    '<tbody>'+rows+'</tbody></table>'+
+    '<p class="dim mono" style="font-size:10px;margin-top:8px">Sin maestro la cuadrilla rinde −35%. Cada maestro acelera +25%.</p></div>';
+}
+
+function sec_almacen(){
+  let rows='';
+  for(const k of MATKEYS){
+    const m=MAT[k], p=G.precios[k];
+    const diff = (p-m.base)/m.base;
+    const arrow = diff>0.02?'<span class="priceup">▲</span>':(diff<-0.02?'<span class="pricedn">▼</span>':'');
+    rows += '<tr><td>'+m.icon+' '+m.nombre+'<div class="dim mono" style="font-size:10px">por '+m.unidad+'</div></td>'+
+      '<td class="center mono">'+G.inventario[k]+'</td>'+
+      '<td class="right mono">'+peso(p)+' '+arrow+'</td>'+
+      '<td class="right" style="white-space:nowrap">'+
+        '<button class="btn-ghost" data-buy="'+k+'" data-q="10">+10</button> '+
+        '<button class="btn-ghost" data-buy="'+k+'" data-q="50">+50</button></td></tr>';
+  }
+  return '<div class="card"><div class="sec-title">Almacén · Precios de Mercado</div>'+
+    '<table><thead><tr><th>Material</th><th class="center">Stock</th><th class="right">Precio</th><th class="right">Comprar</th></tr></thead>'+
+    '<tbody>'+rows+'</tbody></table>'+
+    '<p class="dim mono" style="font-size:10px;margin-top:8px">Los precios fluctúan cada día (±). Compra en baja para ahorrar.</p></div>';
+}
+
+function sec_ofertas(){
+  let cards='';
+  G.ofertas.forEach(o=>{
+    const trabajoTotal = o.fases.reduce((s,f)=>s+f.trabajo,0);
+    cards += '<div style="background:#13161c;border:1px solid #20242e;border-radius:7px;padding:14px;margin-bottom:10px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">'+
+      '<div style="font-size:30px">'+o.icon+'</div>'+
+      '<div style="flex:1;min-width:180px">'+
+        '<div style="font-size:15px;margin-bottom:4px">'+o.tipo+'</div>'+
+        '<div class="mono dim" style="font-size:11px">Pago <b class="gold">'+peso(o.pago)+'</b> · Anticipo <b class="green">'+peso(o.anticipo)+'</b> · Plazo <b>'+o.plazo+'d</b> · ~'+o.fases.length+' fases</div>'+
+        '<div class="mono dim" style="font-size:10px;margin-top:2px">Material estimado: '+peso(o.costMatEst)+' · Penalización '+peso(o.penalDia)+'/día de atraso</div>'+
+      '</div>'+
+      '<div style="display:flex;flex-direction:column;gap:6px">'+
+        '<button class="btn-gold" data-accept="'+o.id+'">Aceptar</button>'+
+        '<button class="btn-ghost" data-reject="'+o.id+'">Descartar</button>'+
+      '</div></div>';
+  });
+  return '<div class="card"><div class="sec-title">Contratos Disponibles</div>'+
+    (cards||'<p class="dim">No hay ofertas. Avanza días para que lleguen nuevas.</p>')+'</div>';
+}
+
+function sec_log(){
+  let evs='';
+  G.log.slice(0,30).forEach(e=> evs += '<div class="ev"><span class="dim">[d'+e.dia+']</span> '+e.msg+'</div>');
+  return '<div class="card"><div class="sec-title">Bitácora de Obra</div><div id="log">'+evs+'</div>'+
+    '<button class="btn-ghost" id="btn-reset" style="margin-top:10px">↺ Reiniciar partida</button></div>';
+}
+
+// ===================== EVENTOS DOM =====================
+function bind(){
+  const dia = $('#btn-dia'); if(dia) dia.onclick = avanzarDia;
+  document.querySelectorAll('[data-buy]').forEach(b=> b.onclick=()=> comprar(b.dataset.buy, +b.dataset.q));
+  document.querySelectorAll('[data-hire]').forEach(b=> b.onclick=()=> contratar(b.dataset.hire, +b.dataset.n));
+  document.querySelectorAll('[data-accept]').forEach(b=> b.onclick=()=> aceptarOferta(b.dataset.accept));
+  document.querySelectorAll('[data-reject]').forEach(b=> b.onclick=()=> rechazarOferta(b.dataset.reject));
+  const r = $('#btn-reset'); if(r) r.onclick=()=>{
+    modal('↺ Reiniciar','<p>¿Seguro que quieres borrar el progreso y empezar de cero?</p>',
+      'Sí, reiniciar', ()=>{ localStorage.removeItem(KEY); nuevoJuego(); cerrarModal(); render(); });
+  };
+}
+
+// ===================== INICIO =====================
+if(!load()) nuevoJuego();
+render();
+</script>
+</body>
+</html>
