@@ -4,7 +4,16 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="theme-color" content="#b8963c"/>
+<meta name="description" content="Simulador de gestión de obra: toma contratos, compra materiales, contrata cuadrillas y construye en RD."/>
 <title>Constructora RD — Simulador de Obra</title>
+<!-- PWA: instalable como app -->
+<link rel="manifest" href="manifest.json"/>
+<link rel="icon" type="image/png" href="icons/icon-192.png"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Constructora RD"/>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html,body{min-height:100%;background:#111318;color:#ddd8cc;font-family:Georgia,'Times New Roman',serif;overscroll-behavior:none}
@@ -555,6 +564,13 @@ function bind(){
 // ===================== INICIO =====================
 if(!load()) nuevoJuego();
 render();
+
+// ===================== PWA: service worker =====================
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
 </script>
 </body>
 </html>
