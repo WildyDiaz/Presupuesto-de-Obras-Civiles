@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <meta name="theme-color" content="#b8963c"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="PresupuestoRD"/>
+  <meta name="description" content="Genera presupuestos de obras civiles en DOP y USD con IA"/>
+  <title>PresupuestoObra RD</title>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="apple-touch-icon" href="icons/icon-192.png"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    html,body{height:100%;background:#111318;color:#ddd8cc;font-family:Georgia,'Times New Roman',serif;overscroll-behavior:none}
+    #root{height:100%}
+    ::-webkit-scrollbar{width:5px;height:5px}
+    ::-webkit-scrollbar-track{background:#1a1d27}
+    ::-webkit-scrollbar-thumb{background:#b8963c;border-radius:3px}
+    input,select,textarea{font-family:'Courier New',monospace;font-size:14px;background:#1c1f27;border:1px solid #2e3140;border-radius:5px;color:#ddd8cc;padding:10px 13px;width:100%;outline:none;-webkit-appearance:none;appearance:none}
+    input:focus,select:focus,textarea:focus{border-color:#b8963c}
+    textarea{resize:vertical;min-height:110px}
+    button{cursor:pointer;font-family:'Courier New',monospace;border:none;border-radius:5px;transition:all .18s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+    .btn-gold{background:#b8963c;color:#0d0f14;font-weight:700;font-size:13px;padding:11px 22px;letter-spacing:.4px}
+    .btn-gold:active{background:#9a7a2e;transform:scale(.98)}
+    .btn-out{background:transparent;border:1px solid #b8963c;color:#b8963c;font-size:12px;padding:10px 18px}
+    .btn-out:active{background:#b8963c22}
+    .btn-ghost{background:transparent;border:1px solid #333;color:#888;font-size:12px;padding:9px 15px}
+    .btn-ghost:active{background:#ffffff11}
+    .btn-danger{background:transparent;border:1px solid #6b2f2f;color:#c06060;font-size:12px;padding:6px 11px}
+    label.lbl{display:block;font-family:'Courier New',monospace;font-size:10px;color:#777;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:5px}
+    .card{background:#16191f;border:1px solid #252830;border-radius:8px;padding:20px;margin-bottom:16px}
+    .sec-title{font-family:'Courier New',monospace;font-size:10px;color:#c9a030;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px}
+    .mono{font-family:'Courier New',monospace}
+    .gold{color:#c9a030}
+    .blue{color:#6699bb}
+    table{width:100%;border-collapse:collapse}
+    th{padding:8px 10px;text-align:left;font-family:'Courier New',monospace;font-size:10px;color:#555;text-transform:uppercase;letter-spacing:.8px;border-bottom:1px solid #1e2130;white-space:nowrap}
+    td{padding:9px 10px;font-size:13px;border-bottom:1px solid #1a1d23;vertical-align:middle}
+    .notif{position:fixed;top:16px;right:16px;left:16px;padding:12px 18px;border-radius:7px;font-family:'Courier New',monospace;font-size:13px;z-index:9999;animation:slideIn .25s ease;text-align:center}
+    .notif.ok{background:#0e2018;border:1px solid #2d6040;color:#5fcf90}
+    .notif.err{background:#2a1414;border:1px solid #7a3535;color:#e07070}
+    .g2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+    .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+    .g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:11px}
+    @media(max-width:600px){.g2,.g3,.g4{grid-template-columns:1fr 1fr}.g-full{grid-column:1/-1}}
+    @media(max-width:380px){.g2,.g3,.g4{grid-template-columns:1fr}}
+    @keyframes slideIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .spinner{display:inline-block;width:15px;height:15px;border:2px solid #b8963c44;border-top-color:#b8963c;border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-right:7px}
+    /* NAV BAR */
+    #nav{background:#0d0f14;border-bottom:1px solid #252830;position:sticky;top:0;z-index:100;padding:0 16px}
+    #nav-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:56px;gap:8px}
+    #nav-logo{font-size:17px;font-weight:700;color:#e8e0d0;display:flex;align-items:center;gap:8px;white-space:nowrap}
+    #nav-logo-icon{width:28px;height:28px;background:linear-gradient(135deg,#b8963c,#7a5f1a);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+    #nav-links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;padding-bottom:1px}
+    #nav-links::-webkit-scrollbar{display:none}
+    .nav-btn{background:transparent;border:none;border-bottom:2px solid transparent;font-family:'Courier New',monospace;font-size:10px;color:#666;padding:6px 10px;text-transform:uppercase;letter-spacing:.8px;white-space:nowrap;cursor:pointer;transition:all .2s}
+    .nav-btn.active{color:#c9a030;border-bottom-color:#c9a030}
+    /* PAGE */
+    #page{max-width:1100px;margin:0 auto;padding:22px 16px 80px}
+    /* INSTALL BANNER */
+    #install-bar{background:#1a1d27;border:1px solid #b8963c44;border-radius:8px;padding:13px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    #install-bar p{font-family:'Courier New',monospace;font-size:12px;color:#999}
+    /* PRESUPUESTO PRINT */
+    @media print{
+      #nav,#install-bar,.no-print{display:none!important}
+      #page{padding:0;max-width:100%}
+      body{background:#fff;color:#000}
+      .card{border:1px solid #ccc;background:#fff}
+      .gold{color:#8a6010}
+      .blue{color:#336699}
+      th,td{color:#333}
+    }
+    /* Overflow tables on mobile */
+    .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    /* Tag chip */
+    .chip{background:#1e2430;border:1px solid #2a3550;color:#7799cc;font-family:'Courier New',monospace;font-size:10px;padding:2px 7px;border-radius:3px;white-space:nowrap}
+    /* Device capability elements */
+    .cap-panel{background:#0e1117;border:1px solid #1e2130;border-radius:6px;padding:12px 14px;margin-bottom:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .cap-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+    .cap-dot.on{background:#5fcf90}
+    .cap-dot.off{background:#555}
+    .cap-label{font-family:'Courier New',monospace;font-size:10px;color:#666;text-transform:uppercase;letter-spacing:.8px}
+    .btn-icon{background:transparent;border:1px solid #2e3140;color:#888;font-size:12px;padding:8px 12px;display:inline-flex;align-items:center;gap:6px}
+    .btn-icon:hover{border-color:#b8963c44;color:#b8963c}
+    .btn-icon.active{border-color:#5fcf90;color:#5fcf90}
+    .geo-wrap{display:flex;gap:8px;align-items:flex-end}
+    .geo-wrap input{flex:1}
+    .photo-preview{width:100%;max-height:180px;object-fit:cover;border-radius:6px;border:1px solid #2e3140;display:block;margin-top:10px}
+    #wake-btn{font-size:11px;padding:5px 11px;border-radius:4px;background:transparent;border:1px solid #333;color:#555;font-family:'Courier New',monospace;cursor:pointer;transition:all .2s;white-space:nowrap}
+    #wake-btn.active{border-color:#5fcf90;color:#5fcf90}
+    .copy-total{background:transparent;border:1px solid #2e3140;color:#888;font-family:'Courier New',monospace;font-size:11px;padding:5px 12px;border-radius:4px;cursor:pointer;transition:all .18s;white-space:nowrap}
+    .copy-total:hover{border-color:#b8963c44;color:#b8963c}
+  </style>
+</head>
+<body>
+<div id="root">
+  <!-- NAV -->
+  <div id="nav">
+    <div id="nav-inner">
+      <div id="nav-logo">
+        <div id="nav-logo-icon">⬡</div>
+        <span>PresupuestoObra <span style="font-size:9px;color:#555;font-family:'Courier New',monospace">RD</span></span>
+      </div>
+      <div id="nav-links">
+        <button class="nav-btn active" data-view="home">Inicio</button>
+        <button class="nav-btn" data-view="ia">IA</button>
+        <button class="nav-btn" data-view="constructor">Constructor</button>
+        <button class="nav-btn" data-view="volumetria">Volumetría</button>
+        <button class="nav-btn" data-view="history">Historial</button>
+      </div>
+      <button id="wake-btn" title="Mantener pantalla activa en obra">☀</button>
+    </div>
+  </div>
+
+  <!-- PAGE -->
+  <div id="page"></div>
+</div>
+
+<script>
+// ── Constants ──────────────────────────────────────────────────────────────────
+const USD_TO_DOP = 58.5;
+const CATEGORIAS = {
+  "Construcción de edificios": ["Preliminares","Movimiento de Tierras","Hormigón Armado","Muro de Bloques","Terminación de Superficies","Pisos","Techos","Revestimiento Pared","Instalación Sanitaria","Instalación Eléctrica","Portaje","Ventanas","Pintura","Misceláneos"],
+  "Vías y pavimentos": ["Descapote","Sub-base granular","Base granular","Pavimento asfáltico","Pavimento rígido","Sardineles y bordillos","Señalización vial","Obras de drenaje"],
+  "Redes hidráulicas/sanitarias": ["Excavación de zanjas","Tubería agua potable","Tubería alcantarillado","Pozos de inspección","Acometidas domiciliarias","Cisterna","Planta de tratamiento","Pruebas hidrostáticas"],
+  "Obras de contención / movimiento de tierra": ["Descapote","Corte y relleno","Compactación","Muros de contención","Gaviones","Geosintéticos","Drenajes profundos","Revegetalización"]
+};
+const UNIDADES = ["M²","M³","ML","UD","PA","Pie²","KG","TON","GL"];
+
+// ── State ──────────────────────────────────────────────────────────────────────
+let state = {
+  view: "home",
+  items: [],
+  volRows: [{ id: uid(), cant:"", descrip:"", baseX:"", baseY:"", espesor:"" }],
+  proyecto: { nombre:"", cliente:"", atencion:"", asunto:"", lugar:"", empresa:"", tel:"", email:"" },
+  iaPrompt: "",
+  iaLoading: false,
+  history: [],
+  activeP: null,
+  notifTimer: null,
+  wakeLock: null,
+  sitePhoto: null,
+  installEvent: null,
+  manualItem: { descripcion:"", categoria:"Construcción de edificios", actividad:"", unidad:"M²", cantidad:"", precioUnit:"" }
+};
+
+// Load from localStorage
+try {
+  const saved = localStorage.getItem("presupuesto_state");
+  if (saved) {
+    const s = JSON.parse(saved);
+    state.history = s.history || [];
+    state.proyecto = s.proyecto || state.proyecto;
+  }
+} catch(e){}
+
+function saveToStorage() {
+  try { localStorage.setItem("presupuesto_state", JSON.stringify({ history: state.history, proyecto: state.proyecto })); } catch(e){}
+}
+
+function uid() { return Date.now() + Math.random(); }
+
+// ── Formatting ─────────────────────────────────────────────────────────────────
+const fmtDOP = v => new Intl.NumberFormat("es-DO",{style:"currency",currency:"DOP",minimumFractionDigits:2}).format(parseFloat(v)||0);
+const fmtUSD = v => new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",minimumFractionDigits:2}).format((parseFloat(v)||0)/USD_TO_DOP);
+const todayStr = () => new Date().toLocaleDateString("es-DO",{year:"numeric",month:"long",day:"numeric"});
+const calcVolumen = rows => rows.reduce((a,r)=>a+(parseFloat(r.cant)||0)*(parseFloat(r.baseX)||0)*(parseFloat(r.baseY)||0)*(parseFloat(r.espesor)||0),0);
+const totalDOP = () => state.items.reduce((a,i)=>a+(parseFloat(i.cantidad)||0)*(parseFloat(i.precioUnit)||0),0);
+const groupByCategory = items => items.reduce((acc,i)=>{const k=i.categoria||"General";if(!acc[k])acc[k]=[];acc[k].push(i);return acc;},{});
+
+// ── Notify ─────────────────────────────────────────────────────────────────────
+function notify(msg, type="ok") {
+  let el = document.getElementById("notif");
+  if(!el){el=document.createElement("div");el.id="notif";document.body.appendChild(el);}
+  el.className="notif "+type; el.textContent=msg; el.style.display="block";
+  clearTimeout(state.notifTimer);
+  state.notifTimer = setTimeout(()=>{el.style.display="none";},3500);
+}
+
+// ── Navigate ───────────────────────────────────────────────────────────────────
+function goTo(view) {
+  state.view = view;
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active", b.dataset.view===view));
+  render();
+  window.scrollTo(0,0);
+}
+
+// ── Render ─────────────────────────────────────────────────────────────────────
+function render() {
+  const page = document.getElementById("page");
+  switch(state.view) {
+    case "home": page.innerHTML = renderHome(); break;
+    case "ia": page.innerHTML = renderIA(); break;
+    case "constructor": page.innerHTML = renderConstructor(); break;
+    case "volumetria": page.innerHTML = renderVolemetria(); break;
+    case "presupuesto": page.innerHTML = renderPresupuesto(state.activeP); break;
+    case "history": page.innerHTML = renderHistory(); break;
+  }
+  bindEvents();
+}
+
+// ── HOME ───────────────────────────────────────────────────────────────────────
+function renderHome() {
+  return `
+  <div style="text-align:center;padding:30px 0 36px">
+    <div style="font-family:'Courier New',monospace;font-size:10px;color:#c9a030;letter-spacing:3px;text-transform:uppercase;margin-bottom:14px">Sistema de Presupuestación · República Dominicana</div>
+    <h1 style="font-family:Georgia,serif;font-size:clamp(28px,6vw,46px);font-weight:700;line-height:1.15;background:linear-gradient(135deg,#ddd8cc,#b8963c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:14px">Presupuestos de<br>Obras Civiles</h1>
+    <p style="color:#666;font-size:14px;max-width:440px;margin:0 auto 30px;line-height:1.65">Genera presupuestos profesionales en pesos dominicanos y dólares. Con IA o manualmente.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="btn-gold" onclick="goTo('ia')" style="font-size:14px;padding:13px 28px">✦ Generar con IA</button>
+      <button class="btn-out" onclick="goTo('constructor')" style="font-size:14px;padding:12px 24px">Ingresar manualmente</button>
+    </div>
+  </div>
+  <div class="g3">
+    <div class="card"><div style="font-size:26px;margin-bottom:9px">💱</div><div style="font-family:Georgia,serif;font-size:16px;margin-bottom:6px;color:#e8e0d0">Multimoneda</div><div style="color:#666;font-size:13px;line-height:1.55">Precios en DOP y USD con tipo de cambio integrado.</div></div>
+    <div class="card"><div style="font-size:26px;margin-bottom:9px">🤖</div><div style="font-family:Georgia,serif;font-size:16px;margin-bottom:6px;color:#e8e0d0">IA integrada</div><div style="color:#666;font-size:13px;line-height:1.55">Describe la obra y la IA genera los ítems automáticamente.</div></div>
+    <div class="card"><div style="font-size:26px;margin-bottom:9px">📋</div><div style="font-family:Georgia,serif;font-size:16px;margin-bottom:6px;color:#e8e0d0">Formato profesional</div><div style="color:#666;font-size:13px;line-height:1.55">Volumetría, capítulos y resumen general. Guarda e imprime.</div></div>
+  </div>`;
+}
+
+// ── IA ─────────────────────────────────────────────────────────────────────────
+function renderIA() {
+  const ex = [
+    "Pavimentación de vía urbana de 400 metros en concreto rígido, incluye sardineles en Santo Domingo Este",
+    "Red de alcantarillado sanitario para 150 viviendas, tubería PVC, Bávaro Punta Cana",
+    "Muro de contención en hormigón de 4m altura, 60 metros lineales, con drenaje"
+  ];
+  return `
+  <h2 style="font-family:Georgia,serif;font-size:26px;margin-bottom:6px">Generar con IA</h2>
+  <p style="color:#666;font-size:13px;margin-bottom:22px">Describe la obra y la IA crea los ítems con precios en DOP.</p>
+  <div class="card">
+    <label class="lbl">Descripción de la obra</label>
+    <textarea id="ia-prompt" placeholder="Ej: Construcción de edificio residencial de 4 niveles, 600 m² por nivel, estructura en hormigón armado, en Punta Cana...">${state.iaPrompt}</textarea>
+    <button class="btn-gold" id="ia-btn" style="width:100%;padding:13px;margin-top:14px;font-size:13px">${state.iaLoading?'<span class="spinner"></span>Analizando obra...':'✦ Generar ítems con IA'}</button>
+    ${state.items.length>0?`<p style="margin-top:12px;font-family:'Courier New',monospace;font-size:12px;color:#5fcf90;text-align:center">✓ ${state.items.length} ítems en constructor. <span style="color:#c9a030;cursor:pointer" onclick="goTo('constructor')">Ver →</span></p>`:""}
+  </div>
+  <div class="card" style="background:#0f1117">
+    <div class="sec-title">Ejemplos</div>
+    ${ex.map((e,i)=>`<div class="ia-example" data-idx="${i}" style="padding:10px 12px;border-radius:5px;cursor:pointer;font-size:12px;color:#888;margin-bottom:6px;border:1px solid #1e2130">${e}</div>`).join("")}
+  </div>`;
+}
+
+// ── CONSTRUCTOR ────────────────────────────────────────────────────────────────
+function renderConstructor() {
+  const tot = totalDOP();
+  const p = state.proyecto;
+  const mi = state.manualItem;
+  const actividades = CATEGORIAS[mi.categoria] || [];
+  return `
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+    <div>
+      <h2 style="font-family:Georgia,serif;font-size:26px;margin-bottom:4px">Constructor</h2>
+      <p style="color:#666;font-size:13px">Agrega ítems manualmente o complementa los de la IA</p>
+    </div>
+    ${state.items.length>0?`<div style="text-align:right"><div style="font-family:'Courier New',monospace;font-size:10px;color:#777;text-transform:uppercase;margin-bottom:3px">Total actual</div><div style="font-family:Georgia,serif;font-size:20px;color:#c9a030">${fmtDOP(tot)}</div><div style="font-family:'Courier New',monospace;font-size:12px;color:#6699bb">${fmtUSD(tot)}</div></div>`:""}
+  </div>
+
+  <!-- DATOS PROYECTO -->
+  <div class="card">
+    <div class="sec-title">Datos del Proyecto</div>
+    <div class="g2" style="margin-bottom:12px">
+      <div><label class="lbl">Nombre del proyecto *</label><input id="p-nombre" value="${esc(p.nombre)}" placeholder="Ej: Residencial Palm Heights"/></div>
+      <div>
+        <label class="lbl">Lugar</label>
+        <div class="geo-wrap">
+          <input id="p-lugar" value="${esc(p.lugar)}" placeholder="Ej: Punta Cana"/>
+          ${'geolocation' in navigator ? '<button class="btn-icon" id="geo-btn" title="Detectar ubicación">📍</button>' : ""}
+        </div>
+      </div>
+      <div><label class="lbl">Cliente (Sres.)</label><input id="p-cliente" value="${esc(p.cliente)}" placeholder="Nombre del cliente"/></div>
+      <div><label class="lbl">Atención</label><input id="p-atencion" value="${esc(p.atencion)}" placeholder="Persona de contacto"/></div>
+      <div class="g-full" style="grid-column:1/-1"><label class="lbl">Asunto</label><input id="p-asunto" value="${esc(p.asunto)}" placeholder="Ej: Construcción Residencial Palm Heights"/></div>
+    </div>
+    ${'mediaDevices' in navigator ? `
+    <div style="margin-bottom:14px">
+      <label class="lbl">Foto del sitio de obra</label>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="btn-icon" id="camera-btn">📸 Capturar foto</button>
+        ${state.sitePhoto ? '<button class="btn-ghost" id="remove-photo-btn" style="font-size:11px;padding:7px 12px">✕ Quitar</button>' : ""}
+      </div>
+      <input type="file" id="camera-file" accept="image/*" capture="environment" style="display:none"/>
+      ${state.sitePhoto ? '<img class="photo-preview" id="site-photo-img" src="'+state.sitePhoto+'" alt="Foto de obra"/>' : ""}
+    </div>` : ""}
+    <div class="sec-title">Datos de la Empresa</div>
+    <div class="g3">
+      <div><label class="lbl">Empresa</label><input id="p-empresa" value="${esc(p.empresa)}" placeholder="Nombre empresa"/></div>
+      <div><label class="lbl">Teléfono</label><input id="p-tel" value="${esc(p.tel)}" placeholder="(809) 000-0000"/></div>
+      <div><label class="lbl">Email</label><input id="p-email" value="${esc(p.email)}" placeholder="correo@empresa.com"/></div>
+    </div>
+  </div>
+
+  <!-- AGREGAR ÍTEM -->
+  <div class="card">
+    <div class="sec-title">Agregar Ítem</div>
+    <div class="g2" style="margin-bottom:12px">
+      <div><label class="lbl">Categoría</label>
+        <select id="mi-cat">
+          ${Object.keys(CATEGORIAS).map(c=>`<option value="${c}"${c===mi.categoria?" selected":""}>${c}</option>`).join("")}
+        </select>
+      </div>
+      <div><label class="lbl">Actividad / Capítulo</label>
+        <select id="mi-act">
+          <option value="">— Seleccionar —</option>
+          ${actividades.map(a=>`<option value="${a}"${a===mi.actividad?" selected":""}>${a}</option>`).join("")}
+        </select>
+      </div>
+    </div>
+    <div style="margin-bottom:12px"><label class="lbl">Descripción del ítem</label>
+      <input id="mi-desc" value="${esc(mi.descripcion)}" placeholder="Descripción detallada"/>
+    </div>
+    <div class="g4">
+      <div><label class="lbl">Unidad</label>
+        <select id="mi-und">${UNIDADES.map(u=>`<option${u===mi.unidad?" selected":""}>${u}</option>`).join("")}</select>
+      </div>
+      <div><label class="lbl">Cantidad</label><input id="mi-cant" type="number" value="${esc(mi.cantidad)}" placeholder="0"/></div>
+      <div><label class="lbl">P.U. (DOP)</label><input id="mi-pu" type="number" value="${esc(mi.precioUnit)}" placeholder="0.00"/></div>
+      <div style="display:flex;flex-direction:column;justify-content:flex-end"><button class="btn-gold" id="add-item-btn" style="width:100%;padding:11px">+ Agregar</button></div>
+    </div>
+  </div>
+
+  <!-- TABLA ÍTEMS -->
+  ${state.items.length>0 ? renderItemsTable(tot) : `<div class="card" style="text-align:center;padding:40px;color:#444">
+    <div style="font-size:32px;margin-bottom:10px">📋</div>
+    <div style="font-family:'Courier New',monospace;font-size:13px">Sin ítems aún.</div>
+    <div style="font-size:13px;margin-top:6px;color:#555">Agrégalos manualmente o <span style="color:#c9a030;cursor:pointer" onclick="goTo('ia')">usa la IA →</span></div>
+  </div>`}`;
+}
+
+function renderItemsTable(tot) {
+  const rows = state.items.map((item,idx)=>{
+    const t=(parseFloat(item.cantidad)||0)*(parseFloat(item.precioUnit)||0);
+    return `<tr>
+      <td class="mono" style="font-size:11px;color:#555">${String(idx+1).padStart(2,"0")}</td>
+      <td><div style="font-size:13px">${esc(item.descripcion)}</div>${item.actividad?`<div style="font-family:'Courier New',monospace;font-size:10px;color:#555">${esc(item.actividad)}</div>`:""}</td>
+      <td><span class="chip">${esc((item.categoria||"").substring(0,20))}</span></td>
+      <td class="mono" style="font-size:12px">${esc(item.unidad)}</td>
+      <td class="mono" style="font-size:12px">${esc(item.cantidad)}</td>
+      <td class="mono gold" style="font-size:12px">${fmtDOP(item.precioUnit)}</td>
+      <td class="mono blue" style="font-size:12px">${fmtUSD(item.precioUnit)}</td>
+      <td class="mono gold" style="font-size:12px">${fmtDOP(t)}</td>
+      <td class="mono blue" style="font-size:12px">${fmtUSD(t)}</td>
+      <td><button class="btn-danger remove-item" data-id="${item.id}">✕</button></td>
+    </tr>`;
+  }).join("");
+  return `<div class="card">
+    <div class="sec-title" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
+      <span>Ítems (${state.items.length})</span>
+      <span style="color:#555">Total: <span class="gold">${fmtDOP(tot)}</span> · <span class="blue">${fmtUSD(tot)}</span></span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Descripción</th><th>Categoría</th><th>Und</th><th>Cant.</th><th>P.U. DOP</th><th>P.U. USD</th><th>V.Total DOP</th><th>V.Total USD</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+        <tfoot><tr style="border-top:2px solid #b8963c">
+          <td colspan="7" class="mono" style="font-size:12px;color:#888;text-transform:uppercase;letter-spacing:1px">Costo Total</td>
+          <td class="mono gold" style="font-size:16px;font-weight:700">${fmtDOP(tot)}</td>
+          <td class="mono blue" style="font-size:16px;font-weight:700">${fmtUSD(tot)}</td>
+          <td></td>
+        </tr></tfoot>
+      </table>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn-gold" id="save-btn">Guardar presupuesto</button>
+      <button class="btn-out" onclick="goTo('ia')">+ Más ítems con IA</button>
+      <button class="btn-ghost" onclick="goTo('volumetria')">📐 Volumetría</button>
+      <button class="btn-ghost" id="clear-btn">Limpiar</button>
+    </div>
+  </div>`;
+}
+
+// ── VOLUMETRÍA ─────────────────────────────────────────────────────────────────
+function renderVolemetria() {
+  const vt = calcVolumen(state.volRows);
+  const tot = totalDOP();
+  const rows = state.volRows.map((r,idx)=>{
+    const vol=(parseFloat(r.cant)||0)*(parseFloat(r.baseX)||0)*(parseFloat(r.baseY)||0)*(parseFloat(r.espesor)||0);
+    return `<tr data-rowid="${r.id}">
+      <td><input class="vol-field" data-id="${r.id}" data-field="cant" value="${esc(r.cant)}" placeholder="0" style="min-width:50px"/></td>
+      <td><input class="vol-field" data-id="${r.id}" data-field="descrip" value="${esc(r.descrip)}" placeholder="Ej: Zapata Z1" style="min-width:140px"/></td>
+      <td><input class="vol-field" data-id="${r.id}" data-field="baseX" value="${esc(r.baseX)}" placeholder="0" style="min-width:60px"/></td>
+      <td><input class="vol-field" data-id="${r.id}" data-field="baseY" value="${esc(r.baseY)}" placeholder="0" style="min-width:60px"/></td>
+      <td><input class="vol-field" data-id="${r.id}" data-field="espesor" value="${esc(r.espesor)}" placeholder="0" style="min-width:60px"/></td>
+      <td class="mono gold">${vol>0?vol.toFixed(3):"—"}</td>
+      <td><button class="btn-danger remove-vol" data-id="${r.id}">✕</button></td>
+    </tr>`;
+  }).join("");
+  return `
+  <h2 style="font-family:Georgia,serif;font-size:26px;margin-bottom:6px">Volumetría</h2>
+  <p style="color:#666;font-size:13px;margin-bottom:20px">Dimensiones de elementos para calcular volúmenes de obra.</p>
+  <div class="card">
+    <div class="tbl-wrap">
+      <table style="min-width:600px">
+        <thead><tr><th>Cant.</th><th>Descripción</th><th>Base X (m)</th><th>Base Y (m)</th><th>Espesor (m)</th><th>Volumen M³</th><th></th></tr></thead>
+        <tbody id="vol-body">${rows}</tbody>
+        <tfoot><tr style="border-top:2px solid #b8963c">
+          <td colspan="5" class="mono" style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:1px">Volumen Total</td>
+          <td class="mono gold" style="font-size:16px;font-weight:700">${vt.toFixed(3)} M³</td>
+          <td></td>
+        </tr></tfoot>
+      </table>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn-gold" id="add-vol-btn">+ Agregar fila</button>
+      <button class="btn-ghost" onclick="goTo('constructor')">← Constructor</button>
+    </div>
+  </div>
+  ${vt>0&&tot>0?`<div class="card" style="border-left:4px solid #b8963c">
+    <div class="sec-title">Indicadores</div>
+    <div class="g3">
+      <div><div style="font-family:'Courier New',monospace;font-size:10px;color:#777;margin-bottom:4px;text-transform:uppercase">Volumen Total</div><div style="font-family:Georgia,serif;font-size:19px;color:#c9a030">${vt.toFixed(3)} M³</div></div>
+      <div><div style="font-family:'Courier New',monospace;font-size:10px;color:#777;margin-bottom:4px;text-transform:uppercase">Costo/M³ (DOP)</div><div style="font-family:Georgia,serif;font-size:19px;color:#c9a030">${fmtDOP(tot/vt)}</div></div>
+      <div><div style="font-family:'Courier New',monospace;font-size:10px;color:#777;margin-bottom:4px;text-transform:uppercase">Costo/M³ (USD)</div><div style="font-family:Georgia,serif;font-size:19px;color:#6699bb">${fmtUSD(tot/vt)}</div></div>
+    </div>
+  </div>`:""}`;
+}
+
+// ── PRESUPUESTO VIEW ───────────────────────────────────────────────────────────
+function renderPresupuesto(p) {
+  if (!p) return '<p style="color:#666">Sin presupuesto activo.</p>';
+  const grp = groupByCategory(p.items||[]);
+  const volT = calcVolumen(p.volRows||[]);
+
+  const volSection = (p.volRows||[]).filter(r=>parseFloat(r.cant)>0).length>0 ? `
+  <div class="card" style="margin-bottom:20px">
+    <div class="sec-title">Volumetría</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Cant.</th><th>Descripción</th><th>Base X</th><th>Base Y</th><th>Espesor</th><th>Volumen M³</th></tr></thead>
+      <tbody>
+        ${(p.volRows||[]).map(r=>{const v=(parseFloat(r.cant)||0)*(parseFloat(r.baseX)||0)*(parseFloat(r.baseY)||0)*(parseFloat(r.espesor)||0);return`<tr><td class="mono">${r.cant}</td><td>${esc(r.descrip)}</td><td class="mono">${r.baseX}</td><td class="mono">${r.baseY}</td><td class="mono">${r.espesor}</td><td class="mono gold">${v.toFixed(3)}</td></tr>`;}).join("")}
+        <tr style="border-top:2px solid #b8963c"><td colspan="5" class="mono" style="color:#888;font-size:11px;text-transform:uppercase">VOLUMEN TOTAL</td><td class="mono gold" style="font-size:15px;font-weight:700">${volT.toFixed(3)} M³</td></tr>
+      </tbody>
+    </table></div>
+  </div>` : "";
+
+  const chapters = Object.entries(grp).map(([cat,catItems])=>{
+    const sub = catItems.reduce((a,i)=>(parseFloat(i.cantidad)||0)*(parseFloat(i.precioUnit)||0)+a,0);
+    const rows = catItems.map((item,idx)=>{
+      const tot=(parseFloat(item.cantidad)||0)*(parseFloat(item.precioUnit)||0);
+      return `<tr style="background:${idx%2===0?"#13161c":"transparent"}">
+        <td class="mono" style="font-size:11px;color:#555">${String(idx+1).padStart(2,"0")}</td>
+        <td>${esc(item.descripcion)}${item.actividad?`<div style="font-family:'Courier New',monospace;font-size:10px;color:#555">${esc(item.actividad)}</div>`:""}</td>
+        <td class="mono" style="font-size:12px">${esc(item.unidad)}</td>
+        <td class="mono" style="font-size:12px">${esc(item.cantidad)}</td>
+        <td class="mono gold" style="font-size:12px">${fmtDOP(item.precioUnit)}</td>
+        <td class="mono blue" style="font-size:12px">${fmtUSD(item.precioUnit)}</td>
+        <td class="mono gold" style="font-size:12px">${fmtDOP(tot)}</td>
+        <td class="mono blue" style="font-size:12px">${fmtUSD(tot)}</td>
+      </tr>`;
+    }).join("");
+    return `<div style="margin-bottom:20px">
+      <div class="mono" style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:1px;padding:6px 0;border-bottom:1px solid #252830;margin-bottom:4px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
+        <span class="gold">${esc(cat)}</span>
+        <span>Sub-Total: <span class="gold">${fmtDOP(sub)}</span> · <span class="blue">${fmtUSD(sub)}</span></span>
+      </div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>#</th><th>Descripción</th><th>Und.</th><th>Cant.</th><th>P.U. (DOP)</th><th>P.U. (USD)</th><th>V.Total (DOP)</th><th>V.Total (USD)</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+    </div>`;
+  }).join("");
+
+  const summaryRows = Object.entries(grp).map(([cat,catItems],idx)=>{
+    const sub=catItems.reduce((a,i)=>(parseFloat(i.cantidad)||0)*(parseFloat(i.precioUnit)||0)+a,0);
+    return `<tr style="background:${idx%2===0?"#13161c":"transparent"}">
+      <td>${esc(cat)}</td><td class="mono">1</td><td class="mono">PA</td>
+      <td class="mono gold">${fmtDOP(sub)}</td><td class="mono blue">${fmtUSD(sub)}</td>
+      <td class="mono gold">${fmtDOP(sub)}</td><td class="mono blue">${fmtUSD(sub)}</td>
+    </tr>`;
+  }).join("");
+
+  return `
+  <div class="no-print" style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+    <button class="btn-gold" onclick="window.print()">🖨 Imprimir / PDF</button>
+    <button class="btn-out" onclick="exportTxt()">↓ Exportar TXT</button>
+    ${'share' in navigator ? `<button class="btn-icon" id="share-btn">↗ Compartir</button>` : ""}
+    <button class="copy-total" id="copy-total-btn">📋 Copiar total</button>
+    <button class="btn-ghost" onclick="goTo('history')">← Historial</button>
+  </div>
+
+  <!-- ENCABEZADO -->
+  <div class="card" style="border-left:4px solid #b8963c;margin-bottom:20px">
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px">
+      <div>
+        <div style="font-family:Georgia,serif;font-size:19px;font-weight:700;color:#e8e0d0;margin-bottom:3px">${esc(p.empresa||"Empresa Constructora")}</div>
+        <div class="mono" style="font-size:11px;color:#666">Tel: ${esc(p.tel||"—")} &nbsp;|&nbsp; ${esc(p.email||"—")}</div>
+      </div>
+      <div class="mono" style="font-size:11px;color:#555;text-align:right">
+        <div class="gold" style="font-size:13px;font-weight:700;margin-bottom:3px">PRESUPUESTO DE OBRA</div>
+        <div>Fecha: ${esc(p.fecha)}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DATOS PROYECTO -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="sec-title">Información del Proyecto</div>
+    <div class="g2">
+      <div><span class="mono" style="font-size:11px;color:#777">Proyecto: </span><strong style="color:#e8e0d0">${esc(p.nombre)}</strong></div>
+      <div><span class="mono" style="font-size:11px;color:#777">Lugar: </span>${esc(p.lugar||"—")}</div>
+      <div><span class="mono" style="font-size:11px;color:#777">Sres.: </span>${esc(p.cliente||"—")}</div>
+      <div><span class="mono" style="font-size:11px;color:#777">Atención: </span>${esc(p.atencion||"—")}</div>
+      <div style="grid-column:1/-1"><span class="mono" style="font-size:11px;color:#777">Asunto: </span>${esc(p.asunto||"—")}</div>
+    </div>
+    ${p.sitePhoto ? `<img class="photo-preview" src="${p.sitePhoto}" alt="Foto de obra" style="margin-top:14px"/>` : ""}
+  </div>
+
+  ${volSection}
+
+  <!-- CAPÍTULOS -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="sec-title">Presupuesto Detallado por Capítulos</div>
+    ${chapters}
+  </div>
+
+  <!-- RESUMEN GENERAL -->
+  <div class="card" style="border-top:2px solid #b8963c">
+    <div class="sec-title">Resumen General</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Descripción</th><th>Cant.</th><th>Und.</th><th>P.U. (DOP)</th><th>P.U. (USD)</th><th>V.Total (DOP)</th><th>V.Total (USD)</th></tr></thead>
+      <tbody>${summaryRows}</tbody>
+      <tfoot>
+        <tr style="border-top:2px solid #b8963c">
+          <td colspan="5" class="mono" style="color:#999;text-transform:uppercase;font-size:12px;letter-spacing:1px">COSTO GENERAL DE LA OBRA</td>
+          <td class="mono gold" style="font-size:17px;font-weight:700">${fmtDOP(p.totalDOP)}</td>
+          <td class="mono blue" style="font-size:17px;font-weight:700">${fmtUSD(p.totalDOP)}</td>
+        </tr>
+        ${volT>0?`<tr><td colspan="5" class="mono" style="color:#999;text-transform:uppercase;font-size:11px;letter-spacing:1px">Costo Construcción / M³</td><td class="mono gold" style="font-size:14px">${fmtDOP(p.totalDOP/volT)}</td><td class="mono blue" style="font-size:14px">${fmtUSD(p.totalDOP/volT)}</td></tr>`:""}
+      </tfoot>
+    </table></div>
+    <div class="mono" style="font-size:10px;color:#555;margin-top:14px;border-top:1px solid #222;padding-top:10px">
+      Tipo de cambio referencial: 1 USD = ${USD_TO_DOP} DOP &nbsp;|&nbsp; Precios sujetos a variaciones del mercado.
+    </div>
+  </div>`;
+}
+
+// ── HISTORIAL ──────────────────────────────────────────────────────────────────
+function renderHistory() {
+  if (state.history.length===0) return `
+  <h2 style="font-family:Georgia,serif;font-size:26px;margin-bottom:6px">Historial</h2>
+  <div class="card" style="text-align:center;padding:50px;color:#444">
+    <div style="font-size:34px;margin-bottom:10px">🗂️</div>
+    <div class="mono" style="font-size:13px">Sin presupuestos guardados aún.</div>
+    <button class="btn-gold" style="margin-top:18px" onclick="goTo('constructor')">Crear presupuesto</button>
+  </div>`;
+  const cards = state.history.map(p=>`
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+      <div>
+        <div style="font-family:Georgia,serif;font-size:17px;margin-bottom:3px;color:#e8e0d0">${esc(p.nombre)}</div>
+        <div class="mono" style="font-size:11px;color:#555">${p.cliente?esc(p.cliente)+" · ":""}${esc(p.fecha)} · ${p.items.length} ítems</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px">
+        <div>
+          <div style="font-family:Georgia,serif;font-size:17px;color:#c9a030">${fmtDOP(p.totalDOP)}</div>
+          <div class="mono" style="font-size:12px;color:#6699bb">${fmtUSD(p.totalDOP)}</div>
+        </div>
+        <button class="btn-out view-p" data-id="${p.id}">Ver</button>
+        <button class="btn-ghost export-p" data-id="${p.id}">↓</button>
+        <button class="btn-danger delete-p" data-id="${p.id}">🗑</button>
+      </div>
+    </div>`).join("");
+  return `<h2 style="font-family:Georgia,serif;font-size:26px;margin-bottom:6px">Historial</h2>
+  <p style="color:#666;font-size:13px;margin-bottom:20px">Presupuestos guardados (persisten entre sesiones)</p>
+  <div style="display:flex;flex-direction:column;gap:10px">${cards}</div>`;
+}
+
+// ── EXPORT TXT ─────────────────────────────────────────────────────────────────
+function exportTxt(p) {
+  p = p || state.activeP; if(!p) return;
+  let t="=".repeat(80)+"\n";
+  t+=`${p.empresa||"EMPRESA"}\nTel: ${p.tel||""}   Email: ${p.email||""}\n`+"=".repeat(80)+"\n\n";
+  t+=`PRESUPUESTO: ${p.nombre}\nSres.: ${p.cliente||""}   Lugar: ${p.lugar||""}\nAtención: ${p.atencion||""}   Asunto: ${p.asunto||""}\nFecha: ${p.fecha}\n\n`;
+  t+="ITEM    DESCRIPCIÓN                               UND    CANT      P.U. DOP        VALOR TOTAL DOP\n";
+  t+="-".repeat(100)+"\n";
+  let cat="";
+  (p.items||[]).forEach((i,idx)=>{
+    if(i.categoria!==cat){cat=i.categoria;t+=`\n  *** ${cat} ***\n`;}
+    const tot=(parseFloat(i.cantidad)||0)*(parseFloat(i.precioUnit)||0);
+    t+=`${String(idx+1).padEnd(8)}${(i.descripcion||"").substring(0,40).padEnd(41)}${(i.unidad||"").padEnd(7)}${String(i.cantidad).padEnd(10)}${parseFloat(i.precioUnit).toFixed(2).padEnd(16)}${tot.toFixed(2)}\n`;
+  });
+  t+="-".repeat(100)+"\n";
+  t+=`COSTO TOTAL (DOP)${" ".repeat(66)}${p.totalDOP.toFixed(2)}\n`;
+  t+=`COSTO TOTAL (USD)${" ".repeat(66)}${(p.totalDOP/USD_TO_DOP).toFixed(2)}\n`;
+  const blob=new Blob([t],{type:"text/plain;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download=`${(p.nombre||"presupuesto").replace(/\s+/g,"_")}.txt`;a.click();
+  notify("Exportado correctamente");
+}
+
+// ── BIND EVENTS ───────────────────────────────────────────────────────────────
+function bindEvents() {
+  // Nav
+  document.querySelectorAll(".nav-btn").forEach(b=>b.onclick=()=>goTo(b.dataset.view));
+
+  // HOME / IA / VOLUMETRÍA examples
+  document.querySelectorAll(".ia-example").forEach(el=>el.onclick=()=>{
+    state.iaPrompt=el.textContent; render();
+  });
+
+  // IA prompt sync
+  const iaPromptEl=document.getElementById("ia-prompt");
+  if(iaPromptEl) iaPromptEl.oninput=e=>state.iaPrompt=e.target.value;
+
+  const iaBtn=document.getElementById("ia-btn");
+  if(iaBtn) iaBtn.onclick=generarConIA;
+
+  // Constructor: project fields
+  ["nombre","cliente","atencion","asunto","lugar","empresa","tel","email"].forEach(k=>{
+    const el=document.getElementById("p-"+k);
+    if(el) el.oninput=e=>{state.proyecto[k]=e.target.value;};
+  });
+
+  // manualItem fields
+  const miCat=document.getElementById("mi-cat");
+  if(miCat) miCat.onchange=e=>{state.manualItem.categoria=e.target.value;state.manualItem.actividad="";render();};
+  const miAct=document.getElementById("mi-act");
+  if(miAct) miAct.onchange=e=>state.manualItem.actividad=e.target.value;
+  const miDesc=document.getElementById("mi-desc");
+  if(miDesc) miDesc.oninput=e=>state.manualItem.descripcion=e.target.value;
+  const miUnd=document.getElementById("mi-und");
+  if(miUnd) miUnd.onchange=e=>state.manualItem.unidad=e.target.value;
+  const miCant=document.getElementById("mi-cant");
+  if(miCant) miCant.oninput=e=>state.manualItem.cantidad=e.target.value;
+  const miPu=document.getElementById("mi-pu");
+  if(miPu) miPu.oninput=e=>state.manualItem.precioUnit=e.target.value;
+
+  const addItemBtn=document.getElementById("add-item-btn");
+  if(addItemBtn) addItemBtn.onclick=addItem;
+
+  const saveBtn=document.getElementById("save-btn");
+  if(saveBtn) saveBtn.onclick=guardar;
+
+  const clearBtn=document.getElementById("clear-btn");
+  if(clearBtn) clearBtn.onclick=()=>{if(confirm("¿Limpiar todos los ítems?")){state.items=[];render();}};
+
+  document.querySelectorAll(".remove-item").forEach(b=>b.onclick=()=>{
+    state.items=state.items.filter(i=>i.id!=b.dataset.id); render();
+  });
+
+  // Volumetría
+  const addVolBtn=document.getElementById("add-vol-btn");
+  if(addVolBtn) addVolBtn.onclick=()=>{state.volRows.push({id:uid(),cant:"",descrip:"",baseX:"",baseY:"",espesor:""});render();};
+
+  document.querySelectorAll(".vol-field").forEach(inp=>{
+    inp.oninput=e=>{
+      const id=parseFloat(e.target.dataset.id);
+      const f=e.target.dataset.field;
+      const r=state.volRows.find(r=>r.id==e.target.dataset.id);
+      if(r){r[f]=e.target.value;}
+      // Update just the volume cell without full re-render
+      const row=e.target.closest("tr");
+      if(row){
+        const r2=state.volRows.find(x=>x.id==e.target.dataset.id);
+        if(r2){
+          const v=(parseFloat(r2.cant)||0)*(parseFloat(r2.baseX)||0)*(parseFloat(r2.baseY)||0)*(parseFloat(r2.espesor)||0);
+          const cells=row.querySelectorAll("td");
+          if(cells[5]) cells[5].textContent=v>0?v.toFixed(3):"—";
+        }
+      }
+    };
+  });
+
+  document.querySelectorAll(".remove-vol").forEach(b=>b.onclick=()=>{
+    state.volRows=state.volRows.filter(r=>r.id!=b.dataset.id);
+    if(state.volRows.length===0) state.volRows.push({id:uid(),cant:"",descrip:"",baseX:"",baseY:"",espesor:""});
+    render();
+  });
+
+  // History
+  document.querySelectorAll(".view-p").forEach(b=>b.onclick=()=>{
+    state.activeP=state.history.find(p=>p.id==b.dataset.id);
+    goTo("presupuesto");
+  });
+  document.querySelectorAll(".export-p").forEach(b=>b.onclick=()=>{
+    exportTxt(state.history.find(p=>p.id==b.dataset.id));
+  });
+  document.querySelectorAll(".delete-p").forEach(b=>b.onclick=()=>{
+    if(confirm("¿Eliminar este presupuesto del historial?")){
+      state.history=state.history.filter(p=>p.id!=b.dataset.id);
+      saveToStorage(); render();
+    }
+  });
+
+  // Install button
+  const installBtn=document.getElementById("install-btn");
+  if(installBtn) installBtn.onclick=async()=>{
+    if(state.installEvent){await state.installEvent.prompt();state.installEvent=null;document.getElementById("install-bar")?.remove();}
+  };
+
+  // Device capabilities
+  const geoBtn=document.getElementById("geo-btn");
+  if(geoBtn) geoBtn.onclick=detectLocation;
+
+  const cameraBtn=document.getElementById("camera-btn");
+  if(cameraBtn) cameraBtn.onclick=capturePhoto;
+
+  const removePhotoBtn=document.getElementById("remove-photo-btn");
+  if(removePhotoBtn) removePhotoBtn.onclick=()=>{state.sitePhoto=null;render();};
+
+  const shareBtn=document.getElementById("share-btn");
+  if(shareBtn) shareBtn.onclick=sharePresupuesto;
+
+  const copyTotalBtn=document.getElementById("copy-total-btn");
+  if(copyTotalBtn) copyTotalBtn.onclick=copyTotal;
+
+  const wakeBtn=document.getElementById("wake-btn");
+  if(wakeBtn) wakeBtn.onclick=toggleWakeLock;
+}
+
+function addItem() {
+  const mi=state.manualItem;
+  if(!mi.descripcion||!mi.cantidad||!mi.precioUnit){notify("Completa descripción, cantidad y precio","err");return;}
+  state.items.push({...mi,id:uid(),itemNo:state.items.length+1});
+  state.manualItem={...mi,descripcion:"",cantidad:"",precioUnit:""};
+  vibrateShort(); render(); notify("Ítem agregado");
+}
+
+function guardar() {
+  if(!state.proyecto.nombre){notify("Ingresa el nombre del proyecto","err");return;}
+  if(state.items.length===0){notify("Agrega al menos un ítem","err");return;}
+  const p={id:uid(),...state.proyecto,fecha:todayStr(),items:[...state.items],totalDOP:totalDOP(),volRows:[...state.volRows],sitePhoto:state.sitePhoto||null};
+  state.history.unshift(p);
+  state.activeP=p;
+  saveToStorage();
+  if ('vibrate' in navigator) navigator.vibrate([60,30,60]);
+  goTo("presupuesto");
+  notify("Presupuesto guardado");
+}
+
+// ── IA CALL ────────────────────────────────────────────────────────────────────
+async function generarConIA() {
+  if(!state.iaPrompt.trim()){notify("Describe la obra primero","err");return;}
+  if(state.iaLoading) return;
+  state.iaLoading=true; render();
+  try {
+    const res=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        model:"claude-sonnet-4-20250514",
+        max_tokens:1000,
+        system:`Eres experto en presupuestos de obras civiles en República Dominicana. El usuario describe una obra y debes generar ítems de presupuesto realistas en pesos dominicanos (DOP).
+Responde SOLO con un JSON array puro, sin texto adicional ni backticks. Cada objeto debe tener exactamente estas propiedades:
+- "itemNo": número entero secuencial
+- "descripcion": string, descripción detallada del ítem
+- "categoria": una de estas exactas: "Construcción de edificios", "Vías y pavimentos", "Redes hidráulicas/sanitarias", "Obras de contención / movimiento de tierra"
+- "actividad": string, sub-categoría de la actividad
+- "unidad": una de: "M²","M³","ML","UD","PA","Pie²","KG","TON","GL"
+- "cantidad": número positivo
+- "precioUnit": número en DOP (pesos dominicanos), valores realistas para República Dominicana 2024
+Genera entre 8 y 15 ítems relevantes.`,
+        messages:[{role:"user",content:state.iaPrompt}]
+      })
+    });
+    const data=await res.json();
+    if(data.error) throw new Error(data.error.message);
+    const text=data.content.map(b=>b.text||"").join("");
+    const clean=text.replace(/```json|```/g,"").trim();
+    const parsed=JSON.parse(clean);
+    const newItems=parsed.map((i,idx)=>({...i,id:uid()}));
+    state.items=[...state.items,...newItems];
+    state.iaPrompt="";
+    state.iaLoading=false;
+    notify(`✓ ${newItems.length} ítems generados por IA`);
+    goTo("constructor");
+  } catch(e) {
+    state.iaLoading=false;
+    notify("Error IA: "+(e.message||"Intenta de nuevo"),"err");
+    render();
+  }
+}
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+function esc(s){if(!s&&s!==0)return"";return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+
+// ── DEVICE CAPABILITIES ────────────────────────────────────────────────────────
+
+async function detectLocation() {
+  if (!('geolocation' in navigator)) return;
+  const btn = document.getElementById('geo-btn');
+  if (btn) { btn.textContent = '⏳'; btn.disabled = true; }
+  navigator.geolocation.getCurrentPosition(
+    async pos => {
+      const { latitude: lat, longitude: lon } = pos.coords;
+      let lugar = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+      try {
+        const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&accept-language=es`);
+        const d = await r.json();
+        const a = d.address;
+        lugar = [a.city||a.town||a.village||a.municipality||a.county, a.state, a.country].filter(Boolean).join(', ');
+      } catch(e){}
+      state.proyecto.lugar = lugar;
+      const inp = document.getElementById('p-lugar');
+      if (inp) inp.value = lugar;
+      if (btn) { btn.textContent = '✓'; btn.disabled = false; }
+      vibrateShort(); notify('Ubicación detectada');
+    },
+    err => {
+      if (btn) { btn.textContent = '📍'; btn.disabled = false; }
+      notify('No se pudo obtener ubicación', 'err');
+    },
+    { timeout: 10000 }
+  );
+}
+
+function capturePhoto() {
+  const fileInput = document.getElementById('camera-file');
+  if (!fileInput) return;
+  fileInput.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      state.sitePhoto = ev.target.result;
+      vibrateShort();
+      render();
+      notify('Foto guardada');
+    };
+    reader.readAsDataURL(file);
+  };
+  fileInput.click();
+}
+
+async function sharePresupuesto() {
+  if (!('share' in navigator) || !state.activeP) return;
+  const p = state.activeP;
+  const tot = p.totalDOP;
+  const text = `Presupuesto: ${p.nombre}\nCliente: ${p.cliente||'—'}\nLugar: ${p.lugar||'—'}\nFecha: ${p.fecha}\nTotal: ${fmtDOP(tot)} (${fmtUSD(tot)})\n\nGenerado con PresupuestoObra RD`;
+  try {
+    await navigator.share({ title: `Presupuesto — ${p.nombre}`, text });
+    vibrateShort();
+  } catch(e) { if (e.name !== 'AbortError') notify('Error al compartir', 'err'); }
+}
+
+async function copyTotal() {
+  const p = state.activeP;
+  if (!p) return;
+  const txt = `${fmtDOP(p.totalDOP)} / ${fmtUSD(p.totalDOP)}`;
+  try {
+    await navigator.clipboard.writeText(txt);
+    vibrateShort();
+    notify('Total copiado al portapapeles');
+  } catch(e) {
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    notify('Total copiado');
+  }
+}
+
+async function toggleWakeLock() {
+  const btn = document.getElementById('wake-btn');
+  if (state.wakeLock) {
+    state.wakeLock.release(); state.wakeLock = null;
+    if (btn) { btn.textContent = '☀'; btn.classList.remove('active'); }
+    notify('Pantalla libre');
+  } else {
+    if (!('wakeLock' in navigator)) { notify('Wake Lock no disponible en este dispositivo', 'err'); return; }
+    try {
+      state.wakeLock = await navigator.wakeLock.request('screen');
+      state.wakeLock.addEventListener('release', () => {
+        state.wakeLock = null;
+        if (btn) { btn.textContent = '☀'; btn.classList.remove('active'); }
+      });
+      if (btn) { btn.textContent = '☀ ON'; btn.classList.add('active'); }
+      vibrateShort();
+      notify('Pantalla activa mientras estés en esta página');
+    } catch(e) { notify('No se pudo mantener pantalla activa', 'err'); }
+  }
+}
+
+function vibrateShort() {
+  if ('vibrate' in navigator) navigator.vibrate(40);
+}
+
+// ── PWA INSTALL ───────────────────────────────────────────────────────────────
+window.addEventListener("beforeinstallprompt", e=>{
+  e.preventDefault();
+  state.installEvent=e;
+  const bar=document.createElement("div");
+  bar.id="install-bar";
+  bar.innerHTML=`<p>📲 Instala la app en tu dispositivo para usarla sin internet</p><button class="btn-gold" id="install-btn" style="font-size:12px;padding:9px 16px;white-space:nowrap">Instalar</button>`;
+  document.getElementById("page").prepend(bar);
+  document.getElementById("install-btn").onclick=async()=>{
+    await state.installEvent.prompt(); state.installEvent=null; bar.remove();
+  };
+});
+
+// ── SERVICE WORKER ─────────────────────────────────────────────────────────────
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("./sw.js").then(()=>console.log("SW registered")).catch(e=>console.log("SW error",e));
+}
+
+// ── WAKE LOCK RE-ACQUIRE on visibility change ───────────────────────────────
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState === 'visible' && !state.wakeLock && 'wakeLock' in navigator) {
+    const btn = document.getElementById('wake-btn');
+    if (btn && btn.classList.contains('active')) {
+      try { state.wakeLock = await navigator.wakeLock.request('screen'); } catch(e){}
+    }
+  }
+});
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
