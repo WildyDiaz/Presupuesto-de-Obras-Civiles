@@ -31,11 +31,11 @@ jobs:
           # Habilita Pages automáticamente con origen "GitHub Actions"
           enablement: true
 
-      - name: Subir el juego como artefacto
+      - name: Subir el sitio como artefacto
         uses: actions/upload-pages-artifact@v3
         with:
-          # Servimos la carpeta del juego en la raíz del sitio
-          path: ./juego
+          # Subimos la raíz del repo: index.html redirige a ./juego/
+          path: .
 
       - name: Desplegar a GitHub Pages
         id: deployment
