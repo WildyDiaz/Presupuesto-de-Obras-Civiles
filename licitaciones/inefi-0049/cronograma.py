@@ -32,7 +32,7 @@ HORAS_DIA = 8
 DIAS_SEMANA = 6                      # lunes a sábado
 FERIADOS = {dt.date(2027, 2, 27), dt.date(2027, 3, 26), dt.date(2027, 5, 1), dt.date(2027, 5, 27),
             dt.date(2027, 8, 16), dt.date(2027, 9, 24), dt.date(2027, 11, 6), dt.date(2027, 12, 25)}
-INICIO = dt.date(2027, 2, 8)         # firma 19/01/2027 + anticipo (≤ 10 días hábiles)
+INICIO = dt.date(2027, 3, 1)         # firma 16/02/2027 (Enmienda 1) + anticipo (≤ 10 días hábiles)
 DIAS_ES = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"]
 F_GANTT = PatternFill("solid", fgColor="2E75B6")
 F_CRIT = PatternFill("solid", fgColor="C00000")

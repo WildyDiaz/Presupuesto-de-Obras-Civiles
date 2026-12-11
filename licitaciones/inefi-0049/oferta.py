@@ -40,7 +40,7 @@ REPRESENTANTE = "Ing. Wilton Osiris Díaz Valenzuela"
 PROCESO = "INEFI-CCC-CP-2026-0049"
 INSTITUCION = "INSTITUTO NACIONAL DE EDUCACIÓN FÍSICA (INEFI)"
 OBJETO = "Adecuación y/o habilitación de instalaciones deportivas en centros educativos a nivel nacional"
-FECHA = "11/12/2026"
+FECHA = "17/12/2026"
 
 CARGAS = [
     ("Seguro Familiar de Salud (SFS) – aporte empleador, Ley 87-01", 0.0709),

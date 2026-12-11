@@ -33,7 +33,7 @@ REPRESENTANTE = "Ing. Wilton Osiris Díaz Valenzuela"
 CODIA = "CODIA 20798"
 PROCESO = "INEFI-CCC-CP-2026-0049"
 INSTITUCION = "INSTITUTO NACIONAL DE EDUCACIÓN FÍSICA (INEFI)"
-FECHA = "11/12/2026"
+FECHA = "17/12/2026"
 ACCES_PCT = 12.0      # accesorios PVC, % del material de tubería
 
 F_TIT = Font(name="Arial", size=11, bold=True)

@@ -73,7 +73,7 @@ def libro(d, crono, salida, firma=None):
         ("Otros indirectos de monto fijo (estudio de suelos, control de calidad)",
          round(sum(v["monto"] or 0 for v in d["indirectos_lista"] if v["porcentaje"] is None), 2), "Montos fijos del listado; se pagan en los dos primeros meses."),
         ("4. CALENDARIO", None, None),
-        ("Mes 0 (firma del contrato y garantías)", dt.datetime(2027, 1, 1), "Firma del contrato prevista para el 19/01/2027 según el cronograma del proceso."),
+        ("Mes 0 (firma del contrato y garantías)", dt.datetime(2027, 2, 1), "Firma del contrato prevista para el 16/02/2027 según el cronograma del proceso."),
         ("Desfase cubicación → cobro (meses)", 2, "Pago ≤ 30 días hábiles desde la certificación; cubicación al cierre del mes."),
     ]
     r = 9
